@@ -1,0 +1,50 @@
+{# Agar aap ke base template ka naam/block alag hai to neeche extends aur block ka naam badal lein #}
+{% extends 'base.html' %}
+{% block content %}
+<div class="role-pages">
+  <h2>Role Pages: {{ role.role_name }} <small>({{ role.base_role }})</small></h2>
+  <p>Select the forms and reports this role can use. Users with this role will see only these pages in their menu.</p>
+
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <p>
+      <button type="button" id="sel-all">Select all ({{ total }})</button>
+      <button type="button" id="sel-none">Clear all</button>
+    </p>
+
+    {% for group, pages in groups %}
+    <fieldset style="margin-bottom:14px">
+      <legend>
+        <label>
+          <input type="checkbox" class="grp-toggle"> <strong>{{ group }}</strong>
+        </label>
+      </legend>
+      {% for p in pages %}
+      <label style="display:block; padding:2px 0">
+        <input type="checkbox" class="pg" name="page_ids" value="{{ p.id }}"
+               {% if p.id in assigned or (p.is_core and role.base_role == 'school_admin') %}checked{% endif %}
+               {% if p.is_core and role.base_role == 'school_admin' %}disabled title="Required for School Admin"{% endif %}>
+        <code>{{ p.code }}</code> {{ p.name }}
+        <small>[{{ p.page_type }}]</small>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+
+    <button type="submit">Save</button>
+    <a href="{{ url_for('manage_roles') }}">Back to Roles</a>
+  </form>
+</div>
+
+<script>
+  var boxes = function (root) { return (root || document).querySelectorAll('.pg:not(:disabled)'); };
+  document.getElementById('sel-all').onclick  = function () { boxes().forEach(function (b) { b.checked = true;  }); };
+  document.getElementById('sel-none').onclick = function () { boxes().forEach(function (b) { b.checked = false; }); };
+  document.querySelectorAll('.grp-toggle').forEach(function (t) {
+    t.addEventListener('change', function () {
+      boxes(t.closest('fieldset')).forEach(function (b) { b.checked = t.checked; });
+    });
+  });
+</script>
+{% endblock %}
