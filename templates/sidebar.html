@@ -1,55 +1,90 @@
-{# base.html mein left menu ki jagah:  {% include '_sidebar.html' %}  #}
-{% if menu_tree %}
-<nav class="side-menu" aria-label="Main menu">
-  <form action="{{ url_for('access.go') }}" method="get" class="quick-go" autocomplete="off">
-    <input id="quick-code" type="text" name="code" list="quick-pages"
-           placeholder="Code, e.g. ST-01  (Ctrl+K)" aria-label="Open by code">
-    <datalist id="quick-pages">
-      {% for p in quick_pages %}
-      <option value="{{ p.code }}">{{ p.name }}</option>
-      {% endfor %}
-    </datalist>
-  </form>
+{# base.html mein purane <div class="sidebar-nav"> ... </div> ki jagah sirf:  {% include '_sidebar.html' %}  #}
+{% set icons = {'form': 'fa-pen-to-square', 'report': 'fa-chart-column', 'list': 'fa-table-list'} %}
+<div class="sidebar-nav">
 
-  {% for group, pages in menu_tree %}
-    {% set ns = namespace(open=false) %}
-    {% for p in pages %}
-      {% if request.endpoint == p.endpoint or (p.extra_endpoints and request.endpoint in p.extra_endpoints) %}
-        {% set ns.open = true %}
-      {% endif %}
-    {% endfor %}
-    <details class="menu-group" {% if ns.open %}open{% endif %}>
-      <summary>{{ group }}</summary>
-      <ul>
+    {% if quick_pages %}
+    <form action="{{ url_for('access.go') }}" method="get" class="nav-search" autocomplete="off">
+        <i class="fas fa-search"></i>
+        <input id="quick-code" type="text" name="code" list="quick-pages"
+               placeholder="Code e.g. ST-01  (Ctrl+K)" aria-label="Open page by code">
+        <datalist id="quick-pages">
+            {% for p in quick_pages %}
+            <option value="{{ p.code }}">{{ p.name }}</option>
+            {% endfor %}
+        </datalist>
+    </form>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-home"></i> Dashboard
+    </a>
+
+    {# ===== DYNAMIC MENU: role ke pages, DB se ===== #}
+    {% for group, pages in menu_tree|default([]) %}
+        <div class="nav-section">{{ group }}</div>
         {% for p in pages %}
-        <li>
-          <a href="{{ url_for(p.endpoint) }}"
-             class="{% if request.endpoint == p.endpoint %}active{% endif %}">
-            <span class="menu-code">{{ p.code }}</span> {{ p.name }}
-          </a>
-        </li>
+        <a href="{{ url_for(p.endpoint) }}"
+           class="nav-item {% if request.endpoint == p.endpoint or (p.extra_endpoints and request.endpoint in p.extra_endpoints) %}active{% endif %}">
+            <i class="fas {{ icons.get(p.page_type, 'fa-circle') }}"></i> {{ p.name }}
+            <span class="nav-code">{{ p.code }}</span>
+        </a>
         {% endfor %}
-      </ul>
-    </details>
-  {% endfor %}
-</nav>
+    {% endfor %}
+
+    {# ===== Links jo page-registry mein nahi hain ===== #}
+    {% if session.role == 'school_admin' %}
+        <div class="nav-section">SCHOOL</div>
+        <a href="{{ url_for('edit_school', school_id=session.school_id) }}"
+           class="nav-item {% if request.endpoint == 'edit_school' %}active{% endif %}">
+            <i class="fas fa-pen"></i> Edit School
+        </a>
+    {% endif %}
+
+    {% if session.role == 'student' %}
+        <a href="{{ url_for('my_result') }}" class="nav-item {% if request.endpoint == 'my_result' %}active{% endif %}">
+            <i class="fas fa-file-alt"></i> My Result
+        </a>
+    {% endif %}
+
+    {% if session.role == 'parent' %}
+        <div class="nav-section">MY CHILDREN</div>
+        <a href="{{ url_for('parent_dashboard') }}" class="nav-item {% if request.endpoint == 'parent_dashboard' %}active{% endif %}">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="{{ url_for('result_card', student_id=session.get('active_child_id', 0)) }}"
+           class="nav-item {% if request.endpoint == 'result_card' %}active{% endif %}">
+            <i class="fas fa-file-alt"></i> Result Card
+        </a>
+        {% if session.get('active_child_id') %}
+        <a href="{{ url_for('select_child') }}" class="nav-item {% if request.endpoint == 'select_child' %}active{% endif %}">
+            <i class="fas fa-exchange-alt"></i> Child Badlo
+        </a>
+        {% endif %}
+    {% endif %}
+
+    <div class="nav-section"></div>
+    <a href="{{ url_for('logout') }}" class="nav-item">
+        <i class="fas fa-sign-out-alt"></i> Logout
+    </a>
+</div>
 
 <style>
-  .side-menu { font-size: 14px; }
-  .side-menu .quick-go input { width: 100%; padding: 6px 8px; box-sizing: border-box; margin-bottom: 8px; }
-  .side-menu summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-  .side-menu ul { list-style: none; margin: 0; padding-left: 10px; }
-  .side-menu li a { display: block; padding: 4px 6px; text-decoration: none; border-radius: 4px; }
-  .side-menu li a.active { background: rgba(0,0,0,.08); font-weight: 600; }
-  .side-menu .menu-code { font-family: monospace; font-size: 12px; opacity: .65; margin-right: 4px; }
+    .nav-search { position: relative; padding: 4px 16px 6px; }
+    .nav-search i { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #94A3B8; }
+    .nav-search input {
+        width: 100%; padding: 8px 10px 8px 32px; border-radius: 8px;
+        border: 1px solid #334155; background: rgba(255,255,255,0.08);
+        color: #FFFFFF; font-size: 12.5px; outline: none;
+    }
+    .nav-search input::placeholder { color: #94A3B8; }
+    .nav-search input:focus { border-color: #6DD0F8; }
+    .nav-item .nav-code { margin-left: auto; font-family: monospace; font-size: 10px; opacity: .6; }
 </style>
 <script>
-  document.addEventListener('keydown', function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      var i = document.getElementById('quick-code');
-      if (i) { i.focus(); i.select(); }
-    }
-  });
+    document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            var i = document.getElementById('quick-code');
+            if (i) { e.preventDefault(); i.focus(); i.select(); }
+        }
+    });
 </script>
-{% endif %}
