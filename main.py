@@ -9,7 +9,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from flask import abort
-
+from access import init_access
 import datetime
 import os
 import psycopg2
@@ -4351,7 +4351,7 @@ def pay_salary():
 
     conn.close()
     return render_template('salary_form.html', teachers=teachers, now=datetime.datetime.now())
-
+init_access(app)
 if __name__ == "__main__":
     init_db()
     debug_mode = env('FLASK_DEBUG', 'false').lower() == 'true'
