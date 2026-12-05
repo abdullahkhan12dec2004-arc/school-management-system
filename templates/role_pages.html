@@ -1,50 +1,275 @@
 {# Agar aap ke base template ka naam/block alag hai to neeche extends aur block ka naam badal lein #}
 {% extends 'base.html' %}
 {% block content %}
+
+<style>
+  /* ===== Role Pages – EduManage Pro theme ===== */
+  body { background: #ffffff !important; }
+
+  .role-pages {
+    --sky-1: #38bdf8;
+    --sky-2: #0ea5e9;
+    --sky-3: #0284c7;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --soft: #f8fafc;
+    --pill-bg: #e0f2fe;
+    --pill-fg: #0369a1;
+    font-family: 'Plus Jakarta Sans', 'Poppins', 'Segoe UI', Arial, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    padding: 4px 0 40px;
+  }
+  .role-pages *, .role-pages *::before, .role-pages *::after { box-sizing: border-box; }
+
+  /* Card */
+  .rp-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .rp-card-head {
+    background: linear-gradient(90deg, var(--sky-1), var(--sky-2));
+    color: #fff;
+    padding: 18px 24px;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .rp-card-head i { font-size: 18px; }
+  .rp-card-head .rp-sub {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(255,255,255,.22);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .rp-card-body { padding: 22px 24px; }
+
+  /* Role info */
+  .rp-role-title { font-size: 22px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
+  .rp-pill {
+    display: inline-block;
+    background: var(--pill-bg);
+    color: var(--pill-fg);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+  .rp-note { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+
+  /* Toolbar buttons */
+  .rp-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .rp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    cursor: pointer;
+    background: var(--sky-2);
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    transition: background .15s ease;
+  }
+  .rp-btn:hover { background: var(--sky-3); color: #fff; text-decoration: none; }
+  .rp-btn-sm { padding: 9px 18px; font-size: 14px; }
+  .rp-btn-ghost { background: #fff; color: var(--sky-3); border: 1.5px solid var(--sky-2); }
+  .rp-btn-ghost:hover { background: var(--pill-bg); color: var(--sky-3); }
+  .rp-count { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .rp-count b { color: var(--sky-3); }
+
+  /* Group */
+  .rp-group-head {
+    background: linear-gradient(90deg, var(--sky-1), var(--sky-2));
+    color: #fff;
+    padding: 14px 24px;
+  }
+  .rp-group-head label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .rp-group-head .rp-group-num {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,.22);
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+
+  /* Pages grid */
+  .rp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+    padding: 20px 24px 24px;
+  }
+  .rp-page {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .rp-page:hover { border-color: var(--sky-1); background: var(--soft); }
+  .rp-page.is-checked { border-color: var(--sky-2); background: #f0f9ff; }
+  .rp-page.is-locked { cursor: not-allowed; opacity: .85; }
+  .rp-page-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .rp-page-name { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+  .rp-page-code {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: .3px;
+    margin-top: 2px;
+  }
+  .rp-page .rp-pill { font-size: 11px; padding: 3px 10px; white-space: nowrap; }
+
+  /* Checkboxes */
+  .role-pages input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--sky-2);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  .rp-group-head input[type="checkbox"] { accent-color: #fff; }
+  .role-pages input[type="checkbox"]:disabled { cursor: not-allowed; }
+
+  /* Footer actions */
+  .rp-actions { display: flex; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+
+  @media (max-width: 600px) {
+    .rp-card-head, .rp-card-body, .rp-group-head { padding-left: 16px; padding-right: 16px; }
+    .rp-grid { padding: 16px; grid-template-columns: 1fr; }
+    .rp-count { margin-left: 0; width: 100%; }
+  }
+</style>
+
 <div class="role-pages">
-  <h2>Role Pages: {{ role.role_name }} <small>({{ role.base_role }})</small></h2>
-  <p>Select the forms and reports this role can use. Users with this role will see only these pages in their menu.</p>
+
+  <!-- Role info -->
+  <div class="rp-card">
+    <div class="rp-card-head">
+      <i class="fas fa-key"></i> Role Pages
+    </div>
+    <div class="rp-card-body">
+      <h2 class="rp-role-title">{{ role.role_name }}</h2>
+      <span class="rp-pill">{{ role.base_role }}</span>
+      <p class="rp-note">Select the forms and reports this role can use. Users with this role will see only these pages in their menu.</p>
+    </div>
+  </div>
 
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <p>
-      <button type="button" id="sel-all">Select all ({{ total }})</button>
-      <button type="button" id="sel-none">Clear all</button>
-    </p>
+    <!-- Toolbar -->
+    <div class="rp-card">
+      <div class="rp-card-body">
+        <div class="rp-toolbar">
+          <button type="button" id="sel-all" class="rp-btn rp-btn-sm">
+            <i class="fas fa-check-double"></i> Select all ({{ total }})
+          </button>
+          <button type="button" id="sel-none" class="rp-btn rp-btn-sm rp-btn-ghost">
+            <i class="fas fa-xmark"></i> Clear all
+          </button>
+          <span class="rp-count"><b id="rp-selected">0</b> of {{ total }} selected</span>
+        </div>
+      </div>
+    </div>
 
     {% for group, pages in groups %}
-    <fieldset style="margin-bottom:14px">
-      <legend>
+    <div class="rp-card">
+      <div class="rp-group-head">
         <label>
-          <input type="checkbox" class="grp-toggle"> <strong>{{ group }}</strong>
+          <input type="checkbox" class="grp-toggle">
+          <i class="fas fa-layer-group"></i>
+          <span>{{ group }}</span>
+          <span class="rp-group-num">{{ pages|length }} pages</span>
         </label>
-      </legend>
-      {% for p in pages %}
-      <label style="display:block; padding:2px 0">
-        <input type="checkbox" class="pg" name="page_ids" value="{{ p.id }}"
-               {% if p.id in assigned or (p.is_core and role.base_role == 'school_admin') %}checked{% endif %}
-               {% if p.is_core and role.base_role == 'school_admin' %}disabled title="Required for School Admin"{% endif %}>
-        <code>{{ p.code }}</code> {{ p.name }}
-        <small>[{{ p.page_type }}]</small>
-      </label>
-      {% endfor %}
-    </fieldset>
+      </div>
+      <div class="rp-grid">
+        {% for p in pages %}
+        <label class="rp-page{% if p.is_core and role.base_role == 'school_admin' %} is-locked{% endif %}">
+          <input type="checkbox" class="pg" name="page_ids" value="{{ p.id }}"
+                 {% if p.id in assigned or (p.is_core and role.base_role == 'school_admin') %}checked{% endif %}
+                 {% if p.is_core and role.base_role == 'school_admin' %}disabled title="Required for School Admin"{% endif %}>
+          <span class="rp-page-text">
+            <span class="rp-page-name">{{ p.name }}</span>
+            <span class="rp-page-code">{{ p.code }}</span>
+          </span>
+          <span class="rp-pill">{{ p.page_type }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
     {% endfor %}
 
-    <button type="submit">Save</button>
-    <a href="{{ url_for('manage_roles') }}">Back to Roles</a>
+    <!-- Actions -->
+    <div class="rp-actions">
+      <button type="submit" class="rp-btn"><i class="fas fa-save"></i> Save</button>
+      <a href="{{ url_for('manage_roles') }}" class="rp-btn rp-btn-ghost"><i class="fas fa-arrow-left"></i> Back to Roles</a>
+    </div>
   </form>
 </div>
 
 <script>
   var boxes = function (root) { return (root || document).querySelectorAll('.pg:not(:disabled)'); };
-  document.getElementById('sel-all').onclick  = function () { boxes().forEach(function (b) { b.checked = true;  }); };
-  document.getElementById('sel-none').onclick = function () { boxes().forEach(function (b) { b.checked = false; }); };
+  var allBoxes = function (root) { return (root || document).querySelectorAll('.pg'); };
+
+  function refresh() {
+    // highlight checked cards
+    allBoxes().forEach(function (b) {
+      b.closest('.rp-page').classList.toggle('is-checked', b.checked);
+    });
+    // group toggle state
+    document.querySelectorAll('.grp-toggle').forEach(function (t) {
+      var list = allBoxes(t.closest('.rp-card'));
+      var on = Array.prototype.filter.call(list, function (b) { return b.checked; }).length;
+      t.checked = list.length > 0 && on === list.length;
+      t.indeterminate = on > 0 && on < list.length;
+    });
+    // selected counter
+    var total = Array.prototype.filter.call(allBoxes(), function (b) { return b.checked; }).length;
+    document.getElementById('rp-selected').textContent = total;
+  }
+
+  document.getElementById('sel-all').onclick  = function () { boxes().forEach(function (b) { b.checked = true;  }); refresh(); };
+  document.getElementById('sel-none').onclick = function () { boxes().forEach(function (b) { b.checked = false; }); refresh(); };
+
   document.querySelectorAll('.grp-toggle').forEach(function (t) {
     t.addEventListener('change', function () {
-      boxes(t.closest('fieldset')).forEach(function (b) { b.checked = t.checked; });
+      boxes(t.closest('.rp-card')).forEach(function (b) { b.checked = t.checked; });
+      refresh();
     });
   });
+
+  allBoxes().forEach(function (b) { b.addEventListener('change', refresh); });
+  refresh();
 </script>
 {% endblock %}
