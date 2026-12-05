@@ -118,6 +118,20 @@
     font-size: 12px;
     font-weight: 600;
   }
+  .pages-btn {
+     display: inline-flex;
+     align-items: center;
+     gap: 6px;
+     padding: 6px 14px;
+     background: #0ea5e9;
+     color: #fff;
+     border-radius: 8px;
+     font-size: 13px;
+     font-weight: 600;
+     text-decoration: none;
+     transition: background .2s;
+  }
+  .pages-btn:hover { background: #0284c7; }
   .empty-row { padding: 30px !important; text-align: center; color: #64748b !important; }
 
   @media (max-width: 768px) {
@@ -175,6 +189,7 @@
           <th style="width:80px;">#</th>
           <th>Role Name</th>
           <th>Type</th>
+          <th style="width:140px;">Pages</th>
         </tr>
       </thead>
       <tbody>
@@ -185,10 +200,15 @@
           <td>
             <span class="type-badge">{{ r.base_role|replace('_', ' ')|title }}</span>
           </td>
+          <td>
+            <a href="{{ url_for('access.role_pages', role_id=r.id) }}" class="pages-btn">
+               <i class="fa fa-key"></i> Pages
+            </a>
+          </td>
         </tr>
         {% else %}
         <tr>
-          <td colspan="3" class="empty-row">No roles have been created yet.</td>
+          <td colspan="4" class="empty-row">No roles have been created yet.</td>
         </tr>
         {% endfor %}
       </tbody>
