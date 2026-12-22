@@ -3028,9 +3028,10 @@ def resend_otp():
     pending['otp_expiry'] = otp_expiry.isoformat()
     pending['otp_attempts'] = 0
     session['pending_signup'] = pending
-
-    send_otp_email(pending['admin_email'], otp, pending['full_name'])
-    flash('A new OTP has been sent.', 'success')
+    if send_otp_email(pending['admin_email'], otp, pending['full_name']):
+        flash('A new OTP has been sent.', 'success')
+    else:
+        flash('OTP email could not be sent.', 'error')
     return redirect(url_for('verify_otp'))
 
 
